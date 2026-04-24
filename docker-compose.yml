@@ -1,0 +1,33 @@
+services:
+  quiz_db:
+    container_name: quiz_db
+    image: mongo:8.0-noble
+    restart: unless-stopped
+    volumes:
+      - quiz_db_data:/data/db
+    networks:
+      - quiz_network
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+
+  quiz_backend:
+    depends_on:
+      - quiz_db
+    container_name: quiz_backend
+    build: https://github.com/w1n732mu73/quiz-backend.git
+    networks:
+      - quiz_network
+    restart: unless-stopped
+    ports:
+      - 3000:3000
+    environment:
+      MONGO_URL: 'mongodb://root:password@quiz_db:27017/quizes?authSource=admin'
+      TOKEN_SECRET: 'abcddefg'
+      HOST: 'localhost'
+      PORT: '3000'
+networks:
+  quiz_network:
+    driver: bridge
+volumes:
+  quiz_db_data:
